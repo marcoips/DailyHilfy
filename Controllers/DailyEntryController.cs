@@ -18,15 +18,34 @@ public class DailyEntryController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<DailyEntry>>> GetAll()
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<DailyEntryResponseDto>>> GetAll()
     {
-        var entries = await _context.DailyEntries.AsNoTracking().ToListAsync();
+        var entries = await _context.DailyEntries
+            .AsNoTracking()
+            .Select(entry => new DailyEntryResponseDto
+            {
+                Id = entry.Id,
+                Date = entry.Date,
+                WorkMinutes = entry.WorkMinutes,
+                WorkDescription = entry.WorkDescription,
+                ExerciseMinutes = entry.ExerciseMinutes,
+                ExerciseDescription = entry.ExerciseDescription,
+                FinanceAmount = entry.FinanceAmount,
+                FinanceType = entry.FinanceType,
+                FinanceDescription = entry.FinanceDescription,
+                Notes = entry.Notes
+            })
+            .ToListAsync();
 
         return Ok(entries);
     }
 
+
+
     [HttpPost]
-    public async Task<ActionResult<DailyEntry>> Create(CreateDailyEntryDto dto)
+    public async Task<ActionResult<DailyEntryResponseDto>> Create(CreateDailyEntryDto dto)
     {
         var entry = new DailyEntry
         {
@@ -45,21 +64,58 @@ public class DailyEntryController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById),
+        var response = new DailyEntryResponseDto
+        {
+            Id = entry.Id,
+            Date = entry.Date,
+            WorkMinutes = entry.WorkMinutes,
+            WorkDescription = entry.WorkDescription,
+            ExerciseMinutes = entry.ExerciseMinutes,
+            ExerciseDescription = entry.ExerciseDescription,
+            FinanceAmount = entry.FinanceAmount,
+            FinanceType = entry.FinanceType,
+            FinanceDescription = entry.FinanceDescription,
+            Notes = entry.Notes
+        };
+
+        return CreatedAtAction(
+            nameof(GetById),
             new { id = entry.Id },
-            entry);
+            response
+        );
     }
 
+
+
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<DailyEntry>> GetById(int id)
+    public async Task<ActionResult<DailyEntryResponseDto>> GetById(int id)
     {
-        var entry = await _context.DailyEntries.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
-        if (entry == null)
+        var entry = await _context.DailyEntries
+            .AsNoTracking()
+            .Where(e => e.Id == id)
+            .Select(entry => new DailyEntryResponseDto
+            {
+                Id = entry.Id,
+                Date = entry.Date,
+                WorkMinutes = entry.WorkMinutes,
+                WorkDescription = entry.WorkDescription,
+                ExerciseMinutes = entry.ExerciseMinutes,
+                ExerciseDescription = entry.ExerciseDescription,
+                FinanceAmount = entry.FinanceAmount,
+                FinanceType = entry.FinanceType,
+                FinanceDescription = entry.FinanceDescription,
+                Notes = entry.Notes
+            })
+            .FirstOrDefaultAsync();
+
+        if (entry is null)
         {
             return NotFound();
         }
+
         return Ok(entry);
     }
+
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
