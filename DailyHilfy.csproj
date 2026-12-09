@@ -20,4 +20,13 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DailyHilfy.Frontend\src\components\dashboard\" />
+    <Folder Include="DailyHilfy.Frontend\src\components\common\" />
+    <Folder Include="DailyHilfy.Frontend\src\hooks\" />
+    <Folder Include="DailyHilfy.Frontend\src\types\" />
+    <Folder Include="DailyHilfy.Frontend\src\services\" />
+    <Folder Include="DailyHilfy.Frontend\src\pages\" />
+  </ItemGroup>
+
 </Project>
