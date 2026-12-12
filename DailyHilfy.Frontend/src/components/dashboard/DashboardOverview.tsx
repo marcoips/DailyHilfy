@@ -1,5 +1,29 @@
 
+import { useEffect, useState } from "react";
+import { getDailyEntries } from "../../services/api";
+import type { DailyEntry } from "../../types/DailyEntry";
+
 export default function DashboardOverview() {
+    const [entries, setEntries] = useState<DailyEntry[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        async function loadEntries() {
+            try {
+                const data = await getDailyEntries();
+                setEntries(data);
+            } catch (error) {
+                setError("Could not load daily entries.");
+                console.error(error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        loadEntries();
+    }, []);
+
     return (
         <div className="dashboard">
             <header className="dashboard-header">
@@ -26,29 +50,13 @@ export default function DashboardOverview() {
             </section>
 
             <section className="overview-grid">
-                <div className="overview-card">
-                    <span>Productivity</span>
-                    <h2>0h 00m</h2>
-                    <small>Work & Study</small>
-                </div>
-
-                <div className="overview-card">
-                    <span>Exercise</span>
-                    <h2>0 min</h2>
-                    <small>Physical activity</small>
-                </div>
-
-                <div className="overview-card">
-                    <span>Expenses</span>
-                    <h2>€0.00</h2>
-                    <small>Today's spending</small>
-                </div>
-
-                <div className="overview-card">
-                    <span>Habits</span>
-                    <h2>0 / 0</h2>
-                    <small>Completed today</small>
-                </div>
+                {loading ? (
+                    <p>Loading dashboard data...</p>
+                ) : error ? (
+                    <p>{error}</p>
+                ) : (
+                    <p>Successfully loaded {entries.length} daily entries.</p>
+                )}
             </section>
         </div>
     );
