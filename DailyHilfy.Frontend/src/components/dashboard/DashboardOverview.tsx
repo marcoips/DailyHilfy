@@ -1,34 +1,113 @@
-
 import { useEffect, useState } from "react";
-import { getDailyEntries } from "../../services/api";
-import type { DailyEntry } from "../../types/DailyEntry";
-import { getTodaySummary } from "../../services/api";
-import type { DailyDashboardSummary } from "../../types/DailyEntry";
+import {
+    getDailyEntries,
+    getTodaySummary,
+    createDailyEntry,
+} from "../../services/api";
+import type {
+    DailyEntry,
+    DailyDashboardSummary,
+    CreateDailyEntry,
+} from "../../types/DailyEntry";
+import OverviewCards from "./OverviewCards";
+import DailyEntriesHistory from "./DailyEntriesHistory";
+import AddDailyEntryModal from "./AddDailyEntryModal";
+
+const createEmptyForm = (): CreateDailyEntry => ({
+    date: new Date().toLocaleDateString("en-CA"),
+    workMinutes: 0,
+    workDescription: "",
+    exerciseMinutes: 0,
+    exerciseDescription: "",
+    financeAmount: null,
+    financeType: "",
+    financeDescription: "",
+    notes: "",
+});
 
 export default function DashboardOverview() {
     const [entries, setEntries] = useState<DailyEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [summary, setSummary] = useState<DailyDashboardSummary | null>(null);
+
     const [isAddEntryOpen, setIsAddEntryOpen] = useState(false);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+    const [formData, setFormData] = useState<CreateDailyEntry>(createEmptyForm);
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
 
     useEffect(() => {
-        async function loadEntries() {
+        async function loadDashboard() {
             try {
-                const data = await getDailyEntries();
-                setEntries(data);
-                const summaryData = await getTodaySummary();
+                const [entriesData, summaryData] = await Promise.all([
+                    getDailyEntries(),
+                    getTodaySummary(),
+                ]);
+
+                setEntries(entriesData);
                 setSummary(summaryData);
-            } catch (error) {
+            } catch (loadError) {
                 setError("Could not load daily entries.");
-                console.error(error);
+                console.error(loadError);
             } finally {
                 setLoading(false);
             }
         }
 
-        loadEntries();
+        void loadDashboard();
     }, []);
+
+    function handleInputChange(
+        field: keyof CreateDailyEntry,
+        value: string | number | null
+    ) {
+        setFormData((previous) => ({
+            ...previous,
+            [field]: value,
+        }));
+    }
+
+    function openAddEntryModal() {
+        setFormData(createEmptyForm());
+        setSaveError(null);
+        setIsAddEntryOpen(true);
+    }
+
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        setSaving(true);
+        setSaveError(null);
+
+        try {
+            const newEntry: CreateDailyEntry = {
+                ...formData,
+                workDescription: formData.workDescription?.trim() || null,
+                exerciseDescription: formData.exerciseDescription?.trim() || null,
+                financeDescription: formData.financeDescription?.trim() || null,
+                financeType: formData.financeType || null,
+                notes: formData.notes?.trim() || null,
+            };
+
+            await createDailyEntry(newEntry);
+
+            const [entriesData, summaryData] = await Promise.all([
+                getDailyEntries(),
+                getTodaySummary(),
+            ]);
+
+            setEntries(entriesData);
+            setSummary(summaryData);
+            setIsAddEntryOpen(false);
+        } catch (saveError) {
+            console.error(saveError);
+            setSaveError("Could not save daily entry.");
+        } finally {
+            setSaving(false);
+        }
+    }
 
     return (
         <div className="dashboard">
@@ -58,68 +137,40 @@ export default function DashboardOverview() {
                         Here's an overview of your daily activities.
                     </p>
                 </div>
-                <button
-                    className="add-entry-button"
-                    onClick={() => setIsAddEntryOpen(true)}
-                >
-                    + Add Daily Entry
-                </button>
             </section>
 
-            <section className="overview-grid">
-                {loading ? (
-                    <p>Loading dashboard data...</p>
-                ) : error ? (
-                    <p>{error}</p>
-                ) : summary ? (
-                    <>
-                        <div className="overview-card">
-                            <span>Productivity</span>
-                            <h3>
-                                {Math.floor(summary.workMinutes / 60)}h {summary.workMinutes % 60}m
-                            </h3>
-                            <small>Total work time today</small>
-                        </div>
+            <OverviewCards
+                loading={loading}
+                error={error}
+                summary={summary}
+            />
 
-                        <div className="overview-card">
-                            <span>Exercise</span>
-                            <h3>{summary.exerciseMinutes} min</h3>
-                            <small>Physical activity today</small>
-                        </div>
 
-                        <div className="overview-card">
-                            <span>Expenses</span>
-                            <h3>€{summary.totalExpenses.toFixed(2)}</h3>
-                            <small>Total expenses today</small>
-                        </div>
+            <button
+                type="button"
+                className="add-entry-button"
+                onClick={openAddEntryModal}
+            >
+                + Add Daily Entry
+            </button>
 
-                        <div className="overview-card">
-                            <span>Daily Entries</span>
-                            <h3>{summary.entryCount}</h3>
-                            <small>Records created today</small>
-                        </div>
+            <DailyEntriesHistory
+                entries={entries}
+                loading={loading}
+                error={error}
+                isOpen={isHistoryOpen}
+                onToggle={() => setIsHistoryOpen((previous) => !previous)}
+            />
 
-                        {isAddEntryOpen && (
-                            <div className="modal-overlay">
-                                <div className="modal-content">
-                                <div className="modal-header">
-                                    <h2>Add Daily Entry</h2>
-
-                                        <button
-                                            onClick={() => setIsAddEntryOpen(false)}
-                                            aria-label="Close modal"
-                                        >
-                                        ×
-                                        </button>
-                                </div>
-
-                                    <p>Daily entry form coming next.</p>
-                                </div>
-                            </div>
-                                )}
-                    </>
-                ) : null}
-            </section>
+            <AddDailyEntryModal
+                isOpen={isAddEntryOpen}
+                formData={formData}
+                saving={saving}
+                saveError={saveError}
+                onClose={() => setIsAddEntryOpen(false)}
+                onInputChange={handleInputChange}
+                onSubmit={handleSubmit}
+            />
         </div>
     );
 }
