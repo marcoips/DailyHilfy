@@ -11,3 +11,11 @@ export interface DailyEntry {
     financeDescription: string | null;
     notes: string | null;
 }
+
+export interface DailyDashboardSummary {
+    date: string;
+    workMinutes: number;
+    exerciseMinutes: number;
+    totalExpenses: number;
+    entryCount: number;
+}
