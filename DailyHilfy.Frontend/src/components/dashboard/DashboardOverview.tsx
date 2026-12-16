@@ -15,6 +15,7 @@ import OverviewCards from "./OverviewCards";
 import DailyEntriesHistory from "./DailyEntriesHistory";
 import AddDailyEntryModal from "./AddDailyEntryModal";
 import AnalyticsOverview from "../analytics/AnalyticsOverview";
+import WeatherWidget from "./WeatherWidget";
 
 const createEmptyForm = (): CreateDailyEntry => ({
     date: new Date().toLocaleDateString("en-CA"),
@@ -168,6 +169,10 @@ export default function DashboardOverview() {
                     <h1>Dashboard</h1>
                     <p>Track your progress and daily activities.</p>
                 </div>
+            </div>
+
+            <div className="dashboard-widgets">
+                <WeatherWidget />
             </div>
 
             <OverviewCards

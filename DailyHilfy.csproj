@@ -26,7 +26,6 @@
     <Folder Include="DailyHilfy.Frontend\src\components\analytics\" />
     <Folder Include="DailyHilfy.Frontend\src\hooks\" />
     <Folder Include="DailyHilfy.Frontend\src\types\" />
-    <Folder Include="DailyHilfy.Frontend\src\services\" />
     <Folder Include="DailyHilfy.Frontend\src\pages\" />
   </ItemGroup>
 
