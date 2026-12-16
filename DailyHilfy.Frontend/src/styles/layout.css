@@ -197,3 +197,14 @@
         display: none;
     }
 }
+
+.nav-item {
+    text-decoration: none;
+    color: inherit;
+}
+
+    .nav-item:visited,
+    .nav-item:hover,
+    .nav-item:active {
+        text-decoration: none;
+    }

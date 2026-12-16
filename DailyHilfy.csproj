@@ -23,6 +23,7 @@
   <ItemGroup>
     <Folder Include="DailyHilfy.Frontend\src\components\dashboard\" />
     <Folder Include="DailyHilfy.Frontend\src\components\common\" />
+    <Folder Include="DailyHilfy.Frontend\src\components\analytics\" />
     <Folder Include="DailyHilfy.Frontend\src\hooks\" />
     <Folder Include="DailyHilfy.Frontend\src\types\" />
     <Folder Include="DailyHilfy.Frontend\src\services\" />

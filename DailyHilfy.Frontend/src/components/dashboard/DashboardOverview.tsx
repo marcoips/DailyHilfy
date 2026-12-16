@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
     getDailyEntries,
@@ -15,6 +14,7 @@ import type {
 import OverviewCards from "./OverviewCards";
 import DailyEntriesHistory from "./DailyEntriesHistory";
 import AddDailyEntryModal from "./AddDailyEntryModal";
+import AnalyticsOverview from "../analytics/AnalyticsOverview";
 
 const createEmptyForm = (): CreateDailyEntry => ({
     date: new Date().toLocaleDateString("en-CA"),
@@ -175,6 +175,8 @@ export default function DashboardOverview() {
                 error={error}
                 summary={summary}
             />
+
+            <AnalyticsOverview />
 
             <button
                 type="button"

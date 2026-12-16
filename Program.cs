@@ -1,5 +1,6 @@
 using DailyHilfy.Data;
 using Microsoft.EntityFrameworkCore;
+using DailyHilfy.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,7 @@ builder.Services.AddSwaggerGen();
 
 //Database configuration
 builder.Services.AddDbContext<DailyHilfyContext>(options => options.UseSqlite("Data Source = DailyHilfy.db"));
+builder.Services.AddScoped<AnalyticsService>();
 
 var app = builder.Build();
 

@@ -1,7 +1,9 @@
+
 import type {
     DailyEntry,
     DailyDashboardSummary,
     CreateDailyEntry,
+    AnalyticsResponse,
 } from "../types/DailyEntry";
 
 const API_BASE_URL = "https://localhost:7099/api";
@@ -26,14 +28,24 @@ export async function getTodaySummary(): Promise<DailyDashboardSummary> {
     return response.json() as Promise<DailyDashboardSummary>;
 }
 
-export async function createDailyEntry(
-    entry: CreateDailyEntry
-): Promise<DailyEntry> {
+export async function getAnalytics(
+    period: "Today" | "Last7Days" | "Last30Days" | "AllTime" = "Last7Days"
+): Promise<AnalyticsResponse> {
+    const response = await fetch(
+        `${API_BASE_URL}/Analytics?period=${period}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch analytics.");
+    }
+
+    return response.json() as Promise<AnalyticsResponse>;
+}
+
+export async function createDailyEntry(entry: CreateDailyEntry): Promise<DailyEntry> {
     const response = await fetch(`${API_BASE_URL}/DailyEntry`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(entry),
     });
 
@@ -44,15 +56,10 @@ export async function createDailyEntry(
     return response.json() as Promise<DailyEntry>;
 }
 
-export async function updateDailyEntry(
-    id: number,
-    entry: CreateDailyEntry
-): Promise<void> {
+export async function updateDailyEntry(id: number, entry: CreateDailyEntry): Promise<void> {
     const response = await fetch(`${API_BASE_URL}/DailyEntry/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(entry),
     });
 

@@ -1,4 +1,6 @@
 
+import { NavLink } from "react-router-dom";
+
 import {
     LayoutDashboard,
     BriefcaseBusiness,
@@ -12,16 +14,15 @@ import {
 } from "lucide-react";
 
 const navigation = [
-    { title: "Overview", icon: LayoutDashboard },
-    { title: "Productivity", icon: BriefcaseBusiness },
-    { title: "Health & Fitness", icon: Activity },
-    { title: "Finance", icon: Wallet },
-    { title: "Goals & Habits", icon: Target },
+    { title: "Overview", icon: LayoutDashboard, path: "/" },
+    { title: "Productivity", icon: BriefcaseBusiness, path: "/productivity" },
+    { title: "Health & Fitness", icon: Activity, path: "/health" },
+    { title: "Finance", icon: Wallet, path: "/finance" },
+    { title: "Goals & Habits", icon: Target, path: "/goals" },
 ];
 
 const futureModules = [
     { title: "Gaming", icon: Gamepad2 },
-    { title: "Analytics", icon: ChartNoAxesCombined },
 ];
 
 export default function Sidebar() {
@@ -35,23 +36,37 @@ export default function Sidebar() {
             <div className="sidebar-section">
                 <span className="sidebar-label">MAIN MENU</span>
 
-                {navigation.map((item, index) => {
+                {navigation.map((item) => {
                     const Icon = item.icon;
 
                     return (
-                        <button
+                        <NavLink
                             key={item.title}
-                            className={`nav-item ${index === 0 ? "active" : ""}`}
+                            to={item.path}
+                            end={item.path === "/"}
+                            className={({ isActive }) =>
+                                `nav-item ${isActive ? "active" : ""}`
+                            }
                         >
                             <Icon size={19} />
                             <span>{item.title}</span>
-                        </button>
+                        </NavLink>
                     );
                 })}
             </div>
 
             <div className="sidebar-section">
                 <span className="sidebar-label">EXPLORE</span>
+
+                <NavLink
+                    to="/analytics"
+                    className={({ isActive }) =>
+                        `nav-item ${isActive ? "active" : ""}`
+                    }
+                >
+                    <ChartNoAxesCombined size={19} />
+                    <span>Analytics</span>
+                </NavLink>
 
                 {futureModules.map((item) => {
                     const Icon = item.icon;
