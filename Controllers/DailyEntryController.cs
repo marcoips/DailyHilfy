@@ -17,8 +17,7 @@ public class DailyEntryController : ControllerBase
         _context = context;
     }
 
-    [HttpGet]
-
+    
     [HttpGet]
     public async Task<ActionResult<IEnumerable<DailyEntryResponseDto>>> GetAll()
     {
@@ -41,6 +40,32 @@ public class DailyEntryController : ControllerBase
 
         return Ok(entries);
     }
+
+
+    [HttpGet("summary/today")]
+    public async Task<ActionResult<DailyDashboardSummaryDto>> GetTodaySummary()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var entries = await _context.DailyEntries
+            .AsNoTracking()
+            .Where(entry => entry.Date == today)
+            .ToListAsync();
+
+        var summary = new DailyDashboardSummaryDto
+        {
+            Date = today,
+            WorkMinutes = entries.Sum(entry => entry.WorkMinutes),
+            ExerciseMinutes = entries.Sum(entry => entry.ExerciseMinutes),
+            TotalExpenses = entries
+                .Where(entry => entry.FinanceType == "Expense")
+                .Sum(entry => entry.FinanceAmount ?? 0),
+            EntryCount = entries.Count
+        };
+
+        return Ok(summary);
+    }
+
 
 
 

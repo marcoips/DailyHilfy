@@ -1,25 +1,63 @@
+
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap");
 
 :root {
     font-family: "DM Sans", sans-serif;
-    color: #f1f3f8;
-    background: #0d0f14;
+    color: #F8FAFC;
+    background: #0B1220;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    --color-background: #0B1220;
+    --color-sidebar: #111827;
+    --color-surface: #1B2638;
+    --color-surface-hover: #202D40;
+    --color-primary: #2563EB;
+    --color-primary-hover: #1D4ED8;
+    --color-accent: #60A5FA;
+    --color-text: #F8FAFC;
+    --color-text-secondary: #94A3B8;
+    --color-border: #334155;
+    --color-danger: #F87171;
+    --color-success: #34D399;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    min-width: 320px;
+    min-height: 100%;
+    background: var(--color-background);
+}
+
 body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }
 
 button {
-    font: inherit;
+    color: inherit;
+}
+
+::selection {
+    background: rgba(37, 99, 235, 0.4);
+    color: #FFFFFF;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
 }
