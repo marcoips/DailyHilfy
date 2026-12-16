@@ -1,4 +1,5 @@
-import { ChevronDown } from "lucide-react";
+
+import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import type { DailyEntry } from "../../types/DailyEntry";
 
 interface DailyEntriesHistoryProps {
@@ -7,6 +8,9 @@ interface DailyEntriesHistoryProps {
     error: string | null;
     isOpen: boolean;
     onToggle: () => void;
+    onEdit: (entry: DailyEntry) => void;
+    onDelete: (entry: DailyEntry) => void;
+    deletingEntryId: number | null;
 }
 
 export default function DailyEntriesHistory({
@@ -15,6 +19,9 @@ export default function DailyEntriesHistory({
     error,
     isOpen,
     onToggle,
+    onEdit,
+    onDelete,
+    deletingEntryId,
 }: DailyEntriesHistoryProps) {
     return (
         <section className="history-section">
@@ -34,11 +41,7 @@ export default function DailyEntriesHistory({
                         <span>{entries.length} records</span>
                         <ChevronDown
                             size={20}
-                            className={
-                                isOpen
-                                    ? "history-chevron open"
-                                    : "history-chevron"
-                            }
+                            className={isOpen ? "history-chevron open" : "history-chevron"}
                         />
                     </div>
                 </div>
@@ -60,15 +63,40 @@ export default function DailyEntriesHistory({
                                 <div className="history-card" key={entry.id}>
                                     <div className="history-card-header">
                                         <h3>
-                                            {new Date(
-                                                `${entry.date}T00:00:00`
-                                            ).toLocaleDateString("en-GB", {
-                                                day: "2-digit",
-                                                month: "short",
-                                                year: "numeric",
-                                            })}
+                                            {new Date(`${entry.date}T00:00:00`).toLocaleDateString(
+                                                "en-GB",
+                                                {
+                                                    day: "2-digit",
+                                                    month: "short",
+                                                    year: "numeric",
+                                                }
+                                            )}
                                         </h3>
-                                        <span>#{entry.id}</span>
+
+                                        <div className="history-card-actions">
+                                            <span>#{entry.id}</span>
+
+                                            <button
+                                                type="button"
+                                                className="history-edit-button"
+                                                onClick={() => onEdit(entry)}
+                                            >
+                                                <Pencil size={14} />
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="history-delete-button"
+                                                onClick={() => onDelete(entry)}
+                                                disabled={deletingEntryId === entry.id}
+                                            >
+                                                <Trash2 size={14} />
+                                                {deletingEntryId === entry.id
+                                                    ? "Deleting..."
+                                                    : "Delete"}
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div className="history-details">
@@ -82,9 +110,7 @@ export default function DailyEntriesHistory({
 
                                         <div>
                                             <small>Exercise</small>
-                                            <strong>
-                                                {entry.exerciseMinutes} min
-                                            </strong>
+                                            <strong>{entry.exerciseMinutes} min</strong>
                                             {entry.exerciseDescription && (
                                                 <p>{entry.exerciseDescription}</p>
                                             )}
@@ -94,12 +120,7 @@ export default function DailyEntriesHistory({
                                             <small>Finance</small>
                                             <strong>
                                                 {entry.financeAmount !== null
-                                                    ? `${entry.financeType === "Income"
-                                                        ? "+"
-                                                        : entry.financeType === "Expense"
-                                                            ? "-"
-                                                            : ""
-                                                    }€${entry.financeAmount.toFixed(2)}`
+                                                    ? `${entry.financeType === "Income" ? "+" : entry.financeType === "Expense" ? "-" : ""}€${entry.financeAmount.toFixed(2)}`
                                                     : "—"}
                                             </strong>
                                             {entry.financeDescription && (

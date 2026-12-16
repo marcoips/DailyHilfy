@@ -1,4 +1,5 @@
-﻿/* Daily Entries History */
+﻿
+/* Daily Entries History */
 
 .history-section {
     margin-top: 32px;
@@ -14,6 +15,7 @@
     .history-header h2 {
         margin: 0 0 6px;
         font-size: 19px;
+        transition: color 0.2s ease;
     }
 
     .history-header p {
@@ -41,12 +43,18 @@
     border: 1px solid #252a35;
     border-radius: 12px;
     background: #151922;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
+
+    .history-card:hover {
+        border-color: #3b4252;
+    }
 
 .history-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     margin-bottom: 18px;
 }
 
@@ -58,6 +66,62 @@
     .history-card-header span {
         color: #777f90;
         font-size: 11px;
+    }
+
+.history-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.history-edit-button,
+.history-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.history-edit-button {
+    color: #b9a5ff;
+    background: rgba(139, 92, 246, 0.10);
+    border-color: rgba(139, 92, 246, 0.22);
+}
+
+    .history-edit-button:hover {
+        color: #ffffff;
+        background: #7651d6;
+        border-color: #7651d6;
+    }
+
+.history-delete-button {
+    color: #ff929b;
+    background: rgba(239, 68, 68, 0.09);
+    border-color: rgba(239, 68, 68, 0.20);
+}
+
+    .history-delete-button:hover:not(:disabled) {
+        color: #ffffff;
+        background: #c94350;
+        border-color: #c94350;
+    }
+
+    .history-delete-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .history-edit-button:focus-visible,
+    .history-delete-button:focus-visible {
+        outline: 2px solid #a78bfa;
+        outline-offset: 3px;
     }
 
 .history-details {
@@ -150,5 +214,22 @@
     .history-details {
         grid-template-columns: 1fr;
         gap: 14px;
+    }
+
+    .history-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .history-card-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 400px) {
+    .history-edit-button,
+    .history-delete-button {
+        flex: 1;
     }
 }

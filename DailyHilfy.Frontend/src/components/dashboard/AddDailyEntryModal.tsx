@@ -6,6 +6,7 @@ interface AddDailyEntryModalProps {
     formData: CreateDailyEntry;
     saving: boolean;
     saveError: string | null;
+    isEditing?: boolean;
     onClose: () => void;
     onInputChange: (
         field: keyof CreateDailyEntry,
@@ -19,6 +20,7 @@ export default function AddDailyEntryModal({
     formData,
     saving,
     saveError,
+    isEditing = false,
     onClose,
     onInputChange,
     onSubmit,
@@ -36,7 +38,9 @@ export default function AddDailyEntryModal({
                 aria-labelledby="add-entry-title"
             >
                 <div className="modal-header">
-                    <h2 id="add-entry-title">Add Daily Entry</h2>
+                    <h2 id="add-entry-title">
+                        {isEditing ? "Edit Daily Entry" : "Add Daily Entry"}
+                    </h2>
                     <button
                         type="button"
                         onClick={onClose}
@@ -220,7 +224,11 @@ export default function AddDailyEntryModal({
                             Cancel
                         </button>
                         <button type="submit" disabled={saving}>
-                            {saving ? "Saving..." : "Save Entry"}
+                            {saving
+                                ? "Saving..."
+                                : isEditing
+                                    ? "Update Entry"
+                                    : "Save Entry"}
                         </button>
                     </div>
                 </form>

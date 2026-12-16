@@ -43,3 +43,30 @@ export async function createDailyEntry(
 
     return response.json() as Promise<DailyEntry>;
 }
+
+export async function updateDailyEntry(
+    id: number,
+    entry: CreateDailyEntry
+): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/DailyEntry/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(entry),
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to update daily entry.");
+    }
+}
+
+export async function deleteDailyEntry(id: number): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/DailyEntry/${id}`, {
+        method: "DELETE",
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to delete daily entry.");
+    }
+}
