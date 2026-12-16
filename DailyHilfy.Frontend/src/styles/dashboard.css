@@ -1,21 +1,23 @@
-﻿/* Welcome Section */
+﻿
+/* Welcome Section */
 
 .welcome-section {
     padding: 28px 30px;
     margin-bottom: 25px;
-    border: 1px solid #343052;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: linear-gradient(110deg, #24213c, #191b29);
+    background: linear-gradient(110deg, #1B2638, #111827);
 }
 
     .welcome-section h2 {
         margin: 0 0 8px;
+        color: var(--color-text);
         font-size: 21px;
     }
 
     .welcome-section p {
         margin: 0;
-        color: #a6a8bb;
+        color: var(--color-text-secondary);
         font-size: 13px;
     }
 
@@ -30,31 +32,32 @@
 .overview-card {
     min-height: 145px;
     padding: 22px;
-    border: 1px solid #252a35;
+    border: 1px solid var(--color-border);
     border-radius: 13px;
-    background: #151922;
+    background: var(--color-surface);
     transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
     .overview-card:hover {
         transform: translateY(-3px);
-        border-color: #514a80;
+        border-color: var(--color-accent);
     }
 
     .overview-card span {
-        color: #9ba2b2;
+        color: var(--color-text-secondary);
         font-size: 13px;
     }
 
     .overview-card h2,
     .overview-card h3 {
         margin: 18px 0 5px;
+        color: var(--color-text);
         font-size: 25px;
         font-weight: 600;
     }
 
     .overview-card small {
-        color: #777f90;
+        color: var(--color-text-secondary);
         font-size: 11px;
     }
 
@@ -64,18 +67,19 @@
     padding: 11px 18px;
     border: none;
     border-radius: 8px;
-    background: #7867f5;
-    color: white;
+    background: var(--color-primary);
+    color: #FFFFFF;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
     .add-entry-button:hover {
-        background: #6554df;
+        transform: translateY(-1px);
+        background: var(--color-primary-hover);
     }
 
-/* Responsive dashboard */
+/* Responsive */
 
 @media (max-width: 1100px) {
     .overview-grid {

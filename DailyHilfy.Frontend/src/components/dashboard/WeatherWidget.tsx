@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
     Search,
@@ -54,26 +55,13 @@ function WeatherIcon({
     const iconProps = { size: 54, strokeWidth: 1.5 };
 
     if (code === 0) {
-        return isDay
-            ? <Sun {...iconProps} />
-            : <Moon {...iconProps} />;
+        return isDay ? <Sun {...iconProps} /> : <Moon {...iconProps} />;
     }
 
-    if ([1, 2].includes(code)) {
-        return <CloudSun {...iconProps} />;
-    }
-
-    if ([3].includes(code)) {
-        return <Cloud {...iconProps} />;
-    }
-
-    if ([45, 48].includes(code)) {
-        return <CloudFog {...iconProps} />;
-    }
-
-    if ([51, 53, 55, 56, 57].includes(code)) {
-        return <CloudDrizzle {...iconProps} />;
-    }
+    if ([1, 2].includes(code)) return <CloudSun {...iconProps} />;
+    if ([3].includes(code)) return <Cloud {...iconProps} />;
+    if ([45, 48].includes(code)) return <CloudFog {...iconProps} />;
+    if ([51, 53, 55, 56, 57].includes(code)) return <CloudDrizzle {...iconProps} />;
 
     if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
         return <CloudRain {...iconProps} />;
@@ -83,9 +71,7 @@ function WeatherIcon({
         return <CloudSnow {...iconProps} />;
     }
 
-    if ([95, 96, 99].includes(code)) {
-        return <CloudLightning {...iconProps} />;
-    }
+    if ([95, 96, 99].includes(code)) return <CloudLightning {...iconProps} />;
 
     return <Cloud {...iconProps} />;
 }
@@ -110,7 +96,12 @@ export default function WeatherWidget() {
     const lastUpdatedRef = useRef(0);
 
     useEffect(() => {
-        if (!location) return;
+        if (location === null) {
+            return;
+        }
+
+        const latitude: number = location.latitude;
+        const longitude: number = location.longitude;
 
         let active = true;
 
@@ -120,10 +111,7 @@ export default function WeatherWidget() {
             }
 
             try {
-                const data = await getWeather(
-                    location.latitude,
-                    location.longitude
-                );
+                const data = await getWeather(latitude, longitude);
 
                 if (!active) return;
 
@@ -162,10 +150,7 @@ export default function WeatherWidget() {
             }
         }
 
-        document.addEventListener(
-            "visibilitychange",
-            handleVisibilityChange
-        );
+        document.addEventListener("visibilitychange", handleVisibilityChange);
 
         return () => {
             active = false;

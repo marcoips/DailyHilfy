@@ -1,6 +1,4 @@
 ﻿
-/* Daily Entries History */
-
 .history-section {
     margin-top: 32px;
 }
@@ -14,21 +12,22 @@
 
     .history-header h2 {
         margin: 0 0 6px;
+        color: var(--color-text);
         font-size: 19px;
-        transition: color 0.2s ease;
     }
 
     .history-header p {
         margin: 0;
-        color: #858c9c;
+        color: var(--color-text-secondary);
         font-size: 13px;
     }
 
     .history-header > span {
         padding: 7px 11px;
-        border: 1px solid #303544;
+        border: 1px solid var(--color-border);
         border-radius: 8px;
-        color: #aab0bf;
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
         font-size: 12px;
     }
 
@@ -40,14 +39,14 @@
 
 .history-card {
     padding: 20px;
-    border: 1px solid #252a35;
+    border: 1px solid var(--color-border);
     border-radius: 12px;
-    background: #151922;
+    background: var(--color-surface);
     transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
     .history-card:hover {
-        border-color: #3b4252;
+        border-color: #475569;
     }
 
 .history-card-header {
@@ -60,11 +59,12 @@
 
     .history-card-header h3 {
         margin: 0;
+        color: var(--color-text);
         font-size: 15px;
     }
 
     .history-card-header span {
-        color: #777f90;
+        color: var(--color-text-secondary);
         font-size: 11px;
     }
 
@@ -90,27 +90,27 @@
 }
 
 .history-edit-button {
-    color: #b9a5ff;
-    background: rgba(139, 92, 246, 0.10);
-    border-color: rgba(139, 92, 246, 0.22);
+    color: #93C5FD;
+    background: rgba(37, 99, 235, 0.12);
+    border-color: rgba(96, 165, 250, 0.2);
 }
 
     .history-edit-button:hover {
-        color: #ffffff;
-        background: #7651d6;
-        border-color: #7651d6;
+        color: #FFFFFF;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
     }
 
 .history-delete-button {
-    color: #ff929b;
+    color: #FCA5A5;
     background: rgba(239, 68, 68, 0.09);
-    border-color: rgba(239, 68, 68, 0.20);
+    border-color: rgba(239, 68, 68, 0.2);
 }
 
     .history-delete-button:hover:not(:disabled) {
-        color: #ffffff;
-        background: #c94350;
-        border-color: #c94350;
+        color: #FFFFFF;
+        background: #C94350;
+        border-color: #C94350;
     }
 
     .history-delete-button:disabled {
@@ -120,7 +120,7 @@
 
     .history-edit-button:focus-visible,
     .history-delete-button:focus-visible {
-        outline: 2px solid #a78bfa;
+        outline: 2px solid var(--color-accent);
         outline-offset: 3px;
     }
 
@@ -138,19 +138,19 @@
 
     .history-details small,
     .history-notes small {
-        color: #858c9c;
+        color: var(--color-text-secondary);
         font-size: 11px;
     }
 
     .history-details strong {
-        color: #e8eaf0;
+        color: var(--color-text);
         font-size: 14px;
     }
 
     .history-details p,
     .history-notes p {
         margin: 0;
-        color: #aab0bf;
+        color: #CBD5E1;
         font-size: 12px;
         overflow-wrap: anywhere;
     }
@@ -161,14 +161,14 @@
     gap: 7px;
     padding-top: 14px;
     margin-top: 16px;
-    border-top: 1px solid #292e3a;
+    border-top: 1px solid var(--color-border);
 }
 
 .empty-history {
     padding: 20px;
-    border: 1px dashed #303644;
+    border: 1px dashed var(--color-border);
     border-radius: 10px;
-    color: #858c9c;
+    color: var(--color-text-secondary);
     font-size: 13px;
 }
 
@@ -196,7 +196,7 @@
 }
 
 .history-chevron {
-    color: #858c9c;
+    color: var(--color-text-secondary);
     transition: transform 0.2s ease;
 }
 
@@ -205,10 +205,10 @@
     }
 
 .history-toggle:hover h2 {
-    color: #a78bfa;
+    color: var(--color-accent);
 }
 
-/* Responsive history */
+/* Responsive */
 
 @media (max-width: 700px) {
     .history-details {

@@ -1,3 +1,4 @@
+
 import "../../styles/analytics.css";
 import { useEffect, useState } from "react";
 import {
@@ -19,9 +20,7 @@ import {
 } from "recharts";
 
 import { getAnalytics } from "../../services/api";
-import type {
-    AnalyticsResponse,
-} from "../../types/DailyEntry";
+import type { AnalyticsResponse } from "../../types/DailyEntry";
 
 type AnalyticsPeriod =
     | "Today"
@@ -138,9 +137,7 @@ export default function AnalyticsOverview() {
                         <TrendingUp />
                     </div>
                     <span>Total Income</span>
-                    <strong>
-                        {summary.totalIncome.toFixed(2)}
-                    </strong>
+                    <strong>{summary.totalIncome.toFixed(2)}</strong>
                 </div>
 
                 <div className="analytics-card">
@@ -148,9 +145,7 @@ export default function AnalyticsOverview() {
                         <TrendingDown />
                     </div>
                     <span>Total Expenses</span>
-                    <strong>
-                        {summary.totalExpenses.toFixed(2)}
-                    </strong>
+                    <strong>{summary.totalExpenses.toFixed(2)}</strong>
                 </div>
 
                 <div className="analytics-card">
@@ -158,9 +153,7 @@ export default function AnalyticsOverview() {
                         <Wallet />
                     </div>
                     <span>Balance</span>
-                    <strong>
-                        {summary.balance.toFixed(2)}
-                    </strong>
+                    <strong>{summary.balance.toFixed(2)}</strong>
                 </div>
             </div>
 
@@ -178,15 +171,21 @@ export default function AnalyticsOverview() {
                             <BarChart data={dailyData}>
                                 <CartesianGrid
                                     strokeDasharray="3 3"
-                                    stroke="#2b303b"
+                                    stroke="#334155"
                                 />
                                 <XAxis
                                     dataKey="date"
                                     tickFormatter={formatDate}
-                                    stroke="#9299a8"
+                                    stroke="#94A3B8"
                                 />
-                                <YAxis stroke="#9299a8" />
+                                <YAxis stroke="#94A3B8" />
                                 <Tooltip
+                                    contentStyle={{
+                                        backgroundColor: "#111827",
+                                        border: "1px solid #334155",
+                                        borderRadius: "8px",
+                                        color: "#F8FAFC",
+                                    }}
                                     labelFormatter={(value) =>
                                         formatDate(String(value))
                                     }
@@ -195,13 +194,13 @@ export default function AnalyticsOverview() {
                                 <Bar
                                     dataKey="workMinutes"
                                     name="Work (minutes)"
-                                    fill="#818cf8"
+                                    fill="#60A5FA"
                                     radius={[4, 4, 0, 0]}
                                 />
                                 <Bar
                                     dataKey="exerciseMinutes"
                                     name="Exercise (minutes)"
-                                    fill="#34d399"
+                                    fill="#2563EB"
                                     radius={[4, 4, 0, 0]}
                                 />
                             </BarChart>
