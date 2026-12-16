@@ -1,12 +1,19 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     Search,
     MapPin,
-    CloudSun,
     Droplets,
     Wind,
-    RefreshCw,
+    Sun,
+    Moon,
+    Cloud,
+    CloudSun,
+    CloudFog,
+    CloudDrizzle,
+    CloudRain,
+    CloudSnow,
+    CloudLightning,
+    Clock,
 } from "lucide-react";
 
 import {
@@ -18,6 +25,10 @@ import {
 import type { UserLocation } from "../../services/locationService";
 import { getWeather } from "../../services/weatherApi";
 import type { WeatherData } from "../../services/weatherApi";
+
+import "../../styles/weatherwidget.css";
+
+const REFRESH_INTERVAL = 15 * 60 * 1000;
 
 function getWeatherDescription(code: number): string {
     if (code === 0) return "Clear sky";
@@ -31,6 +42,52 @@ function getWeatherDescription(code: number): string {
     if ([95, 96, 99].includes(code)) return "Thunderstorm";
 
     return "Unknown conditions";
+}
+
+function WeatherIcon({
+    code,
+    isDay,
+}: {
+    code: number;
+    isDay: boolean;
+}) {
+    const iconProps = { size: 54, strokeWidth: 1.5 };
+
+    if (code === 0) {
+        return isDay
+            ? <Sun {...iconProps} />
+            : <Moon {...iconProps} />;
+    }
+
+    if ([1, 2].includes(code)) {
+        return <CloudSun {...iconProps} />;
+    }
+
+    if ([3].includes(code)) {
+        return <Cloud {...iconProps} />;
+    }
+
+    if ([45, 48].includes(code)) {
+        return <CloudFog {...iconProps} />;
+    }
+
+    if ([51, 53, 55, 56, 57].includes(code)) {
+        return <CloudDrizzle {...iconProps} />;
+    }
+
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+        return <CloudRain {...iconProps} />;
+    }
+
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        return <CloudSnow {...iconProps} />;
+    }
+
+    if ([95, 96, 99].includes(code)) {
+        return <CloudLightning {...iconProps} />;
+    }
+
+    return <Cloud {...iconProps} />;
 }
 
 export default function WeatherWidget() {
@@ -48,31 +105,77 @@ export default function WeatherWidget() {
 
     const [error, setError] = useState<string | null>(null);
     const [searchError, setSearchError] = useState<string | null>(null);
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-    async function loadWeather(selectedLocation: UserLocation) {
-        setLoadingWeather(true);
-        setError(null);
-
-        try {
-            const data = await getWeather(
-                selectedLocation.latitude,
-                selectedLocation.longitude
-            );
-
-            setWeather(data);
-        } catch (weatherError) {
-            console.error(weatherError);
-            setError("Could not load weather information.");
-        } finally {
-            setLoadingWeather(false);
-        }
-    }
+    const lastUpdatedRef = useRef(0);
 
     useEffect(() => {
-        if (location) {
-            void loadWeather(location);
+        if (!location) return;
+
+        let active = true;
+
+        async function loadWeather(showLoader: boolean) {
+            if (showLoader) {
+                setLoadingWeather(true);
+            }
+
+            try {
+                const data = await getWeather(
+                    location.latitude,
+                    location.longitude
+                );
+
+                if (!active) return;
+
+                setWeather(data);
+                setError(null);
+
+                const now = Date.now();
+                lastUpdatedRef.current = now;
+                setLastUpdated(new Date(now));
+            } catch (weatherError) {
+                if (!active) return;
+
+                console.error("Weather error:", weatherError);
+                setError("Could not update weather. Please try again later.");
+            } finally {
+                if (active && showLoader) {
+                    setLoadingWeather(false);
+                }
+            }
         }
-    }, []);
+
+        void loadWeather(true);
+
+        const interval = window.setInterval(() => {
+            void loadWeather(false);
+        }, REFRESH_INTERVAL);
+
+        function handleVisibilityChange() {
+            const elapsed = Date.now() - lastUpdatedRef.current;
+
+            if (
+                document.visibilityState === "visible" &&
+                elapsed >= REFRESH_INTERVAL
+            ) {
+                void loadWeather(false);
+            }
+        }
+
+        document.addEventListener(
+            "visibilitychange",
+            handleVisibilityChange
+        );
+
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+            document.removeEventListener(
+                "visibilitychange",
+                handleVisibilityChange
+            );
+        };
+    }, [location]);
 
     async function handleSearch() {
         if (search.trim().length < 2) {
@@ -102,40 +205,42 @@ export default function WeatherWidget() {
     function handleSelectLocation(selectedLocation: UserLocation) {
         saveUserLocation(selectedLocation);
 
+        lastUpdatedRef.current = 0;
         setLocation(selectedLocation);
         setWeather(null);
+        setLastUpdated(null);
         setResults([]);
         setSearch("");
         setShowSearch(false);
-
-        void loadWeather(selectedLocation);
+        setError(null);
     }
 
     return (
         <section className="weather-widget">
-            <div className="widget-header">
+            <div className="weather-widget-header">
                 <div>
-                    <h2>Weather</h2>
-                    <p>
+                    <span className="weather-eyebrow">LOCAL WEATHER</span>
+
+                    <h2>
+                        <MapPin size={16} />
                         {location
                             ? `${location.city}, ${location.country}`
-                            : "Select your city"}
-                    </p>
+                            : "Your weather"}
+                    </h2>
                 </div>
 
-                <CloudSun size={28} />
-            </div>
-
-            {!showSearch && (
                 <button
                     type="button"
-                    className="weather-location-button"
-                    onClick={() => setShowSearch(true)}
+                    className="weather-change-button"
+                    onClick={() => {
+                        setShowSearch((previous) => !previous);
+                        setSearchError(null);
+                        setResults([]);
+                    }}
                 >
-                    <MapPin size={16} />
-                    {location ? "Change location" : "Choose location"}
+                    {showSearch ? "Close" : "Change city"}
                 </button>
-            )}
+            </div>
 
             {showSearch && (
                 <div className="weather-search">
@@ -164,100 +269,124 @@ export default function WeatherWidget() {
                     </div>
 
                     {searchError && (
-                        <p className="widget-error">{searchError}</p>
+                        <p className="weather-error">{searchError}</p>
                     )}
 
-                    {results.map((city, index) => (
-                        <button
-                            type="button"
-                            className="weather-city-result"
-                            key={`${city.city}-${city.latitude}-${index}`}
-                            onClick={() => handleSelectLocation(city)}
-                        >
-                            <MapPin size={16} />
+                    <div className="weather-city-results">
+                        {results.map((city, index) => (
+                            <button
+                                type="button"
+                                className="weather-city-result"
+                                key={`${city.city}-${city.latitude}-${index}`}
+                                onClick={() => handleSelectLocation(city)}
+                            >
+                                <MapPin size={17} />
 
-                            <span>
-                                <strong>{city.city}</strong>
-                                <small>
-                                    {[city.admin1, city.country]
-                                        .filter(Boolean)
-                                        .join(", ")}
-                                </small>
-                            </span>
-                        </button>
-                    ))}
-
-                    <button
-                        type="button"
-                        className="weather-cancel-button"
-                        onClick={() => {
-                            setShowSearch(false);
-                            setResults([]);
-                            setSearchError(null);
-                        }}
-                    >
-                        Cancel
-                    </button>
+                                <span>
+                                    <strong>{city.city}</strong>
+                                    <small>
+                                        {[city.admin1, city.country]
+                                            .filter(Boolean)
+                                            .join(", ")}
+                                    </small>
+                                </span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
 
-            {loadingWeather && (
-                <p>Loading weather...</p>
-            )}
-
-            {error && (
-                <p className="widget-error">{error}</p>
-            )}
-
-            {weather && !loadingWeather && (
-                <div className="weather-content">
-                    <div className="weather-main">
-                        <span className="weather-temperature">
-                            {Math.round(weather.temperature)}°
-                        </span>
-
-                        <div>
-                            <strong>
+            {!location ? (
+                <div className="weather-empty">
+                    <CloudSun size={42} />
+                    <p>Select a city to see its weather.</p>
+                    <button
+                        type="button"
+                        onClick={() => setShowSearch(true)}
+                    >
+                        Choose a city
+                    </button>
+                </div>
+            ) : loadingWeather ? (
+                <div className="weather-loading">
+                    <div className="weather-loading-icon">
+                        <CloudSun size={42} />
+                    </div>
+                    <p>Loading local weather...</p>
+                </div>
+            ) : weather ? (
+                <>
+                    <div className="weather-main-card">
+                        <div className="weather-main-info">
+                            <span className="weather-condition">
                                 {getWeatherDescription(weather.weatherCode)}
-                            </strong>
+                            </span>
+
+                            <div className="weather-temperature">
+                                {Math.round(weather.temperature)}
+                                <span>°C</span>
+                            </div>
 
                             <p>
-                                Feels like {Math.round(weather.feelsLike)}°
+                                Feels like {Math.round(weather.feelsLike)}°C
                             </p>
+                        </div>
+
+                        <div className="weather-main-icon">
+                            <WeatherIcon
+                                code={weather.weatherCode}
+                                isDay={weather.isDay}
+                            />
                         </div>
                     </div>
 
                     <div className="weather-details">
-                        <div>
-                            <Droplets size={18} />
-                            <span>Humidity</span>
-                            <strong>{weather.humidity}%</strong>
+                        <div className="weather-detail-card">
+                            <div className="weather-detail-icon">
+                                <Droplets size={19} />
+                            </div>
+                            <div>
+                                <span>Humidity</span>
+                                <strong>{weather.humidity}%</strong>
+                            </div>
                         </div>
 
-                        <div>
-                            <Wind size={18} />
-                            <span>Wind</span>
-                            <strong>{weather.windSpeed} km/h</strong>
+                        <div className="weather-detail-card">
+                            <div className="weather-detail-icon">
+                                <Wind size={19} />
+                            </div>
+                            <div>
+                                <span>Wind speed</span>
+                                <strong>{weather.windSpeed} km/h</strong>
+                            </div>
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        className="weather-refresh-button"
-                        onClick={() => {
-                            if (location) {
-                                void loadWeather(location);
-                            }
-                        }}
-                    >
-                        <RefreshCw size={15} />
-                        Refresh weather
-                    </button>
-                </div>
-            )}
+                    <div className="weather-footer">
+                        {error ? (
+                            <span className="weather-error">{error}</span>
+                        ) : (
+                            <span>
+                                <Clock size={14} />
+                                {lastUpdated
+                                    ? `Updated at ${lastUpdated.toLocaleTimeString([], {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                    })}`
+                                    : "Waiting for update"}
+                            </span>
+                        )}
 
-            {!location && !showSearch && (
-                <p>Select a city to see its current weather.</p>
+                        <span className="weather-auto-refresh">
+                            Auto-refresh: 15 min
+                        </span>
+                    </div>
+                </>
+            ) : (
+                <div className="weather-empty">
+                    <CloudSun size={42} />
+                    <p>{error ?? "Weather is not available."}</p>
+                </div>
             )}
         </section>
     );
